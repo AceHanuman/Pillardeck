@@ -54,7 +54,7 @@
     }
   </style>
 </head>
-<body class="bg-gray-100 font-sans h-screen flex overflow-hidden select-none">
+<body class="bg-gray-100 font-sans h-screen flex overflow-hidden select-none" onclick="hideContextMenu()">
 
   <!-- LEFT SIDEBAR -->
   <aside id="left-sidebar" class="bg-white border-r border-gray-200 flex flex-col transition-all duration-200 relative shrink-0" style="width: 240px;">
@@ -200,6 +200,26 @@
     </div>
   </aside>
 
+  <!-- CUSTOM CONTEXT MENU (Right Click) -->
+  <div id="context-menu" class="hidden fixed z-50 bg-white border border-gray-200 shadow-xl rounded-xl py-1.5 w-44 text-sm text-gray-700">
+    <button onclick="contextAction('open')" class="w-full text-left px-4 py-2 hover:bg-blue-50 hover:text-blue-600 flex items-center gap-2.5 transition-colors">
+      <i class="fa-solid fa-folder-open text-xs w-4"></i> Open
+    </button>
+    <button onclick="contextAction('rename')" class="w-full text-left px-4 py-2 hover:bg-blue-50 hover:text-blue-600 flex items-center gap-2.5 transition-colors">
+      <i class="fa-solid fa-pen-to-square text-xs w-4"></i> Rename
+    </button>
+    <button onclick="contextAction('new')" class="w-full text-left px-4 py-2 hover:bg-blue-50 hover:text-blue-600 flex items-center gap-2.5 transition-colors">
+      <i class="fa-solid fa-plus text-xs w-4"></i> New
+    </button>
+    <button id="context-move-btn" onclick="contextAction('move')" class="hidden w-full text-left px-4 py-2 hover:bg-blue-50 hover:text-blue-600 flex items-center gap-2.5 transition-colors border-t border-gray-100">
+      <i class="fa-solid fa-arrows-up-down-left-right text-xs w-4"></i> Move
+    </button>
+    <div class="my-1 border-t border-gray-100"></div>
+    <button onclick="contextAction('delete')" class="w-full text-left px-4 py-2 hover:bg-red-50 text-red-600 flex items-center gap-2.5 transition-colors">
+      <i class="fa-solid fa-trash-can text-xs w-4"></i> Delete
+    </button>
+  </div>
+
   <!-- JAVASCRIPT LOGIC -->
   <script>
     // Initial Category Data
@@ -219,6 +239,7 @@
     // State
     let currentCategory = null;
     let draggedIndex = null;
+    let contextTarget = null; // Stores target info for context menu
 
     let store = {
       chores: ['Vacuum living room', 'Clean kitchen counters', 'Take out recycling'],
@@ -235,13 +256,110 @@
 
     let subpagesStore = {};
 
+    // Right Click Context Menu Handler
+    function showContextMenu(e, targetId, isSubpage = false) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      contextTarget = { id: targetId, isSubpage: isSubpage };
+
+      const menu = document.getElementById('context-menu');
+      const moveBtn = document.getElementById('context-move-btn');
+
+      if (isSubpage) {
+        moveBtn.classList.remove('hidden');
+      } else {
+        moveBtn.classList.add('hidden');
+      }
+
+      menu.style.left = `${e.clientX}px`;
+      menu.style.top = `${e.clientY}px`;
+      menu.classList.remove('hidden');
+    }
+
+    function hideContextMenu() {
+      document.getElementById('context-menu').classList.add('hidden');
+    }
+
+    // Context Menu Actions
+    function contextAction(action) {
+      if (!contextTarget) return;
+      hideContextMenu();
+
+      const { id, isSubpage } = contextTarget;
+
+      if (action === 'open') {
+        openSubpage(id);
+      } else if (action === 'rename') {
+        const currentName = isSubpage 
+          ? subpagesStore[currentCategory]?.find(s => s.id === id)?.name
+          : categories.find(c => c.id === id)?.name;
+
+        const newName = prompt('Enter new name:', currentName || '');
+        if (newName && newName.trim()) {
+          if (isSubpage && currentCategory) {
+            const sub = subpagesStore[currentCategory]?.find(s => s.id === id);
+            if (sub) sub.name = newName.trim();
+            renderSubpageTasks();
+          } else {
+            const cat = categories.find(c => c.id === id);
+            if (cat) cat.name = newName.trim();
+            renderHomeGrid();
+            renderRightSidebar();
+          }
+        }
+      } else if (action === 'new') {
+        handleCreateFolder();
+      } else if (action === 'move') {
+        if (!isSubpage || !currentCategory) return;
+        const sub = subpagesStore[currentCategory]?.find(s => s.id === id);
+        if (!sub) return;
+
+        const sectionNames = categories.map((c, i) => `${i + 1}. ${c.name}`).join('\n');
+        const choice = prompt(`Where would you like to move "${sub.name}"?\nSelect section number:\n\n${sectionNames}`);
+        
+        const targetIndex = parseInt(choice, 10) - 1;
+        if (!isNaN(targetIndex) && categories[targetIndex]) {
+          const targetCatId = categories[targetIndex].id;
+          
+          // Remove from current parent
+          subpagesStore[currentCategory] = subpagesStore[currentCategory].filter(s => s.id !== id);
+          
+          // Add to target parent
+          if (!subpagesStore[targetCatId]) subpagesStore[targetCatId] = [];
+          subpagesStore[targetCatId].push(sub);
+          
+          renderSubpageTasks();
+          alert(`Moved "${sub.name}" to section "${categories[targetIndex].name}"`);
+        }
+      } else if (action === 'delete') {
+        const nameToDelete = isSubpage 
+          ? subpagesStore[currentCategory]?.find(s => s.id === id)?.name
+          : categories.find(c => c.id === id)?.name;
+
+        if (confirm(`Are you sure you want to delete "${nameToDelete}"? This cannot be undone.`)) {
+          if (isSubpage && currentCategory) {
+            subpagesStore[currentCategory] = subpagesStore[currentCategory].filter(s => s.id !== id);
+            delete store[id];
+            renderSubpageTasks();
+          } else {
+            categories = categories.filter(c => c.id !== id);
+            delete store[id];
+            delete subpagesStore[id];
+            if (currentCategory === id) goHome();
+            renderHomeGrid();
+            renderRightSidebar();
+          }
+        }
+      }
+    }
+
     // Create New Folder / Main Tile or Nested Subpage
     function handleCreateFolder() {
       if (!currentCategory) {
-        // Create Main Tile on Home
         const folderName = prompt('Enter name for the new main tile:');
         if (folderName && folderName.trim()) {
-          const newId = folderName.toLowerCase().replace(/[^a-z0-0]/g, '') + '_' + Date.now();
+          const newId = folderName.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + Date.now();
           categories.push({
             id: newId,
             name: folderName.trim(),
@@ -252,10 +370,9 @@
           renderRightSidebar();
         }
       } else {
-        // Create Nested Subpage inside Current Subpage
         const subpageName = prompt(`Enter name for subpage inside "${categories.find(c => c.id === currentCategory)?.name}":`);
         if (subpageName && subpageName.trim()) {
-          const subId = subpageName.toLowerCase().replace(/[^a-z0-0]/g, '') + '_' + Date.now();
+          const subId = subpageName.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + Date.now();
           if (!subpagesStore[currentCategory]) subpagesStore[currentCategory] = [];
           
           subpagesStore[currentCategory].push({
@@ -282,6 +399,7 @@
           ondrop="handleDrop(event, ${index})" 
           ondragend="handleDragEnd(event)"
           onclick="openSubpage('${cat.id}')" 
+          oncontextmenu="showContextMenu(event, '${cat.id}', false)"
           class="oval-tile border-2 border-gray-300 bg-white hover:bg-gray-50 text-gray-800 py-4 px-6 flex items-center justify-center gap-3 cursor-grab active:cursor-grabbing text-base font-semibold">
           <i class="fa-solid ${cat.icon} text-gray-700 pointer-events-none"></i>
           <span class="pointer-events-none">${cat.name}</span>
@@ -332,7 +450,7 @@
     function renderRightSidebar() {
       const list = document.getElementById('right-categories-list');
       list.innerHTML = categories.map(cat => `
-        <button onclick="openSubpage('${cat.id}')" class="oval-tile w-full border border-gray-200 bg-gray-50 hover:bg-blue-50 hover:border-blue-300 text-gray-700 py-2.5 px-4 flex items-center gap-3 text-sm font-medium">
+        <button onclick="openSubpage('${cat.id}')" oncontextmenu="showContextMenu(event, '${cat.id}', false)" class="oval-tile w-full border border-gray-200 bg-gray-50 hover:bg-blue-50 hover:border-blue-300 text-gray-700 py-2.5 px-4 flex items-center gap-3 text-sm font-medium">
           <i class="fa-solid ${cat.icon} text-gray-600"></i>
           <span class="sidebar-text-right">${cat.name}</span>
         </button>
@@ -378,7 +496,10 @@
       if (nestedSubpages.length > 0) {
         nestedContainer.classList.remove('hidden');
         nestedList.innerHTML = nestedSubpages.map(sub => `
-          <button onclick="openSubpage('${sub.id}')" class="px-3 py-1.5 bg-gray-100 hover:bg-blue-50 hover:text-blue-600 border border-gray-200 rounded-full text-xs font-semibold text-gray-700 flex items-center gap-2 transition-colors">
+          <button 
+            onclick="openSubpage('${sub.id}')" 
+            oncontextmenu="showContextMenu(event, '${sub.id}', true)"
+            class="px-3 py-1.5 bg-gray-100 hover:bg-blue-50 hover:text-blue-600 border border-gray-200 rounded-full text-xs font-semibold text-gray-700 flex items-center gap-2 transition-colors">
             <i class="fa-solid fa-folder text-amber-600"></i>
             <span>${sub.name}</span>
           </button>
