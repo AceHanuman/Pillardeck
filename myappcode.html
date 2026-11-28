@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Dashboard Prototype</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Wooden Oak Desktop Aesthetic */
+    .oak-desktop {
+      background-color: #2b1a0e;
+      background-image: 
+        radial-gradient(circle at 50% 50%, rgba(205, 140, 83, 0.15), rgba(40, 20, 10, 0.85)),
+        linear-gradient(90deg, 
+          rgba(139, 87, 42, 0.9) 0%, 
+          rgba(165, 107, 54, 0.95) 12%, 
+          rgba(120, 72, 32, 0.9) 25%, 
+          rgba(150, 95, 46, 0.95) 38%, 
+          rgba(110, 65, 28, 0.9) 50%, 
+          rgba(160, 102, 50, 0.95) 65%, 
+          rgba(130, 80, 36, 0.9) 80%, 
+          rgba(145, 90, 42, 0.95) 100%
+        );
+      box-shadow: inset 0 0 50px rgba(0,0,0,0.6);
+    }
+
+    /* Resizer Drag Handles */
+    .resizer {
+      width: 6px;
+      cursor: col-resize;
+      transition: background-color 0.2s;
+      z-index: 30;
+    }
+    .resizer:hover, .resizer.resizing {
+      background-color: #3b82f6;
+    }
+
+    /* Oval Tiles styling */
+    .oval-tile {
+      border-radius: 9999px;
+      transition: all 0.2s ease-in-out;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    .oval-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Custom scrollbar for sidebars */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 font-sans h-screen flex overflow-hidden select-none">
+
+  <!-- LEFT SIDEBAR -->
+  <aside id="left-sidebar" class="bg-white border-r border-gray-200 flex flex-col transition-all duration-200 relative shrink-0" style="width: 240px;">
+    <!-- Top Collapse Toggle Button -->
+    <div class="p-3 border-b border-gray-100 flex items-center justify-between">
+      <span class="font-bold text-gray-700 text-xs tracking-wider uppercase sidebar-text">Navigation</span>
+      <button id="toggle-left" class="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-800 transition-colors">
+        <i class="fa-solid fa-angles-left text-sm"></i>
+      </button>
+    </div>
+
+    <!-- Nav Items -->
+    <nav class="p-2 space-y-1 flex-1 overflow-y-auto">
+      <button onclick="goHome()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-blue-50 hover:text-blue-600 text-gray-700 font-medium transition-colors">
+        <i class="fa-solid fa-house w-5 text-center text-lg"></i>
+        <span class="sidebar-text text-sm">Home</span>
+      </button>
+      <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-blue-50 hover:text-blue-600 text-gray-600 font-medium transition-colors">
+        <i class="fa-regular fa-calendar-days w-5 text-center text-lg"></i>
+        <span class="sidebar-text text-sm">Schedule</span>
+      </button>
+      <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-blue-50 hover:text-blue-600 text-gray-600 font-medium transition-colors">
+        <i class="fa-regular fa-star w-5 text-center text-lg"></i>
+        <span class="sidebar-text text-sm">Priority</span>
+      </button>
+      <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-blue-50 hover:text-blue-600 text-gray-600 font-medium transition-colors">
+        <i class="fa-solid fa-list-check w-5 text-center text-lg"></i>
+        <span class="sidebar-text text-sm">Dailies</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Left Resizer Handle -->
+  <div id="left-resizer" class="resizer bg-gray-200"></div>
+
+  <!-- CENTRAL DESKTOP AREA -->
+  <main class="flex-1 oak-desktop relative flex flex-col items-center overflow-hidden p-6">
+
+    <!-- PERMANENT TOP-CENTER BUTTON (New Note Document) -->
+    <div class="absolute top-4 z-20">
+      <button onclick="openNotepad()" title="New Note Document" class="w-11 h-11 bg-white/90 hover:bg-white text-gray-800 rounded-full shadow-lg border border-amber-200/50 flex items-center justify-center transition-all hover:scale-105 active:scale-95 group">
+        <!-- SVG Icon: Three squiggly lines with small plus -->
+        <svg class="w-6 h-6 text-amber-900 group-hover:text-blue-600 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <!-- Document squiggly lines -->
+          <path d="M4 6c2 1 4-1 6 0s4 1 6 0" stroke-linecap="round"/>
+          <path d="M4 11c2 1 4-1 6 0s4 1 6 0" stroke-linecap="round"/>
+          <path d="M4 16c2 1 4-1 6 0" stroke-linecap="round"/>
+          <!-- Plus sign -->
+          <path d="M18 13v6m-3-3h6" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- DESKTOP CONTENT CONTAINER -->
+    <div id="desktop-content" class="w-full h-full flex flex-col items-center justify-center pt-8 overflow-y-auto">
+
+      <!-- VIEW 1: HOME TILE GRID -->
+      <div id="view-home" class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-3 gap-6 p-4">
+        <!-- Tiles rendered dynamically via JS -->
+      </div>
+
+      <!-- VIEW 2: SUBPAGE DETAIL -->
+      <div id="view-subpage" class="hidden w-full max-w-3xl bg-white/95 backdrop-blur rounded-2xl p-6 shadow-2xl border border-white/20 h-full flex flex-col">
+        <div class="flex items-center justify-between pb-4 border-b border-gray-200">
+          <div class="flex items-center gap-3">
+            <span id="subpage-icon" class="text-2xl text-amber-800"></span>
+            <h2 id="subpage-title" class="text-2xl font-bold text-gray-800">Category</h2>
+          </div>
+          <button onclick="goHome()" class="text-xs px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600 font-semibold transition-colors">
+            <i class="fa-solid fa-xmark mr-1"></i> Close
+          </button>
+        </div>
+
+        <!-- Task & Note Content Area -->
+        <div class="flex-1 overflow-y-auto my-4 space-y-4 pr-1">
+          <div id="subpage-tasks" class="space-y-2">
+            <!-- Items rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Add item input -->
+        <div class="pt-3 border-t border-gray-100 flex gap-2">
+          <input type="text" id="new-item-input" placeholder="Add new task or entry..." class="flex-1 px-4 py-2 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-800/30">
+          <button onclick="addItemToSubpage()" class="px-4 py-2 bg-amber-900 hover:bg-amber-800 text-white text-sm font-medium rounded-xl transition-colors">
+            Add
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 3: NOTEPAD DOCUMENT EDITOR -->
+      <div id="view-notepad" class="hidden w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-gray-200 h-full flex flex-col overflow-hidden">
+        <!-- Toolbar -->
+        <div class="p-3 bg-gray-50 border-b border-gray-200 flex flex-wrap items-center gap-2">
+          <button onclick="formatText('bold')" class="p-2 hover:bg-gray-200 rounded text-gray-700 font-bold text-xs" title="Bold">B</button>
+          <button onclick="formatText('italic')" class="p-2 hover:bg-gray-200 rounded text-gray-700 italic text-xs" title="Italic">I</button>
+          <button onclick="formatText('underline')" class="p-2 hover:bg-gray-200 rounded text-gray-700 underline text-xs" title="Underline">U</button>
+          <div class="h-4 w-px bg-gray-300 mx-1"></div>
+          <button onclick="formatText('insertUnorderedList')" class="p-2 hover:bg-gray-200 rounded text-gray-700 text-xs" title="Bullet List"><i class="fa-solid fa-list-ul"></i></button>
+          <button onclick="formatText('insertOrderedList')" class="p-2 hover:bg-gray-200 rounded text-gray-700 text-xs" title="Numbered List"><i class="fa-solid fa-list-ol"></i></button>
+          <div class="ml-auto flex items-center gap-2">
+            <span id="note-save-target" class="text-xs text-gray-400 italic">Saving to Notes</span>
+            <button onclick="saveAndCloseNote()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold">Save & Exit</button>
+          </div>
+        </div>
+        <!-- Editable Document Surface -->
+        <div id="document-editor" contenteditable="true" class="flex-1 p-8 focus:outline-none overflow-y-auto text-gray-800 text-base leading-relaxed" placeholder="Type your document here...">
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Right Resizer Handle -->
+  <div id="right-resizer" class="resizer bg-gray-200"></div>
+
+  <!-- RIGHT SIDEBAR (Collapsed Tile Grid Navigation) -->
+  <aside id="right-sidebar" class="bg-white border-l border-gray-200 flex flex-col transition-all duration-200 relative shrink-0" style="width: 220px;">
+    <!-- Top Collapse Toggle Button -->
+    <div class="p-3 border-b border-gray-100 flex items-center justify-between">
+      <span class="font-bold text-gray-700 text-xs tracking-wider uppercase sidebar-text-right">Categories</span>
+      <button id="toggle-right" class="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-800 transition-colors">
+        <i class="fa-solid fa-angles-right text-sm"></i>
+      </button>
+    </div>
+
+    <!-- Collapsed Category Oval Tiles List -->
+    <div id="right-categories-list" class="p-3 space-y-2 flex-1 overflow-y-auto">
+      <!-- Collapsed Category Buttons rendered via JS -->
+    </div>
+  </aside>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // Category Data
+    const categories = [
+      { id: 'skills', name: 'Skills', icon: 'fa-lightbulb' },
+      { id: 'chores', name: 'Chores', icon: 'fa-broom' },
+      { id: 'exercise', name: 'Exercise', icon: 'fa-dumbbell' },
+      { id: 'education', name: 'Education', icon: 'fa-graduation-cap' },
+      { id: 'work', name: 'Work', icon: 'fa-briefcase' },
+      { id: 'diy', name: 'DIY', icon: 'fa-hammer' },
+      { id: 'social', name: 'Social', icon: 'fa-users' },
+      { id: 'pets', name: 'Pets', icon: 'fa-paw' },
+      { id: 'kids', name: 'Kids', icon: 'fa-child' },
+      { id: 'notes', name: 'Notes', icon: 'fa-note-sticky' }
+    ];
+
+    // State
+    let currentCategory = null;
+    let store = {
+      chores: ['Vacuum living room', 'Clean kitchen counters', 'Take out recycling'],
+      skills: ['Practice acoustic guitar', 'Review Python syntax'],
+      exercise: ['3.5km treadmill run', 'Dumbbell workout session'],
+      education: ['Read physiotherapy journal', 'Module assignment'],
+      work: ['Check emails', 'Update project schedule'],
+      diy: ['Shed timber framing', 'Sanded wood polish'],
+      social: ['Call family', 'Weekend meetup plans'],
+      pets: ['Feed pets', 'Evening walk'],
+      kids: ['School bags check', 'Park trip'],
+      notes: ['Project ideas draft', 'Shopping list notes']
+    };
+
+    // Render Home Grid Tiles
+    function renderHomeGrid() {
+      const grid = document.getElementById('view-home');
+      grid.innerHTML = categories.map(cat => `
+        <button onclick="openSubpage('${cat.id}')" class="oval-tile border-2 border-gray-300 bg-white/95 hover:bg-white text-gray-800 py-4 px-6 flex items-center justify-center gap-3 transition-all font-semibold text-base shadow-md">
+          <i class="fa-solid ${cat.icon} text-amber-800 text-lg"></i>
+          <span>${cat.name}</span>
+        </button>
+      `).join('');
+    }
+
+    // Render Right Sidebar List
+    function renderRightSidebar() {
+      const list = document.getElementById('right-categories-list');
+      list.innerHTML = categories.map(cat => `
+        <button onclick="openSubpage('${cat.id}')" class="oval-tile w-full border border-gray-200 bg-gray-50 hover:bg-amber-50 hover:border-amber-300 text-gray-700 py-2.5 px-4 flex items-center gap-3 transition-all text-sm font-medium">
+          <i class="fa-solid ${cat.icon} text-amber-800"></i>
+          <span class="sidebar-text-right">${cat.name}</span>
+        </button>
+      `).join('');
+    }
+
+    // Navigation Controllers
+    function goHome() {
+      currentCategory = null;
+      document.getElementById('view-home').classList.remove('hidden');
+      document.getElementById('view-subpage').classList.add('hidden');
+      document.getElementById('view-notepad').classList.add('hidden');
+    }
+
+    function openSubpage(id) {
+      currentCategory = id;
+      const cat = categories.find(c => c.id === id);
+      
+      document.getElementById('subpage-title').innerText = cat.name;
+      document.getElementById('subpage-icon').className = `fa-solid ${cat.icon} text-2xl text-amber-800`;
+      
+      renderSubpageTasks();
+
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-notepad').classList.add('hidden');
+      document.getElementById('view-subpage').classList.remove('hidden');
+    }
+
+    function renderSubpageTasks() {
+      const container = document.getElementById('subpage-tasks');
+      const items = store[currentCategory] || [];
+      if (items.length === 0) {
+        container.innerHTML = `<p class="text-sm text-gray-400 italic">No entries yet.</p>`;
+        return;
+      }
+      container.innerHTML = items.map((item, index) => `
+        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100 hover:bg-gray-100 transition-colors">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" class="w-4 h-4 text-amber-800 rounded focus:ring-amber-800">
+            <span class="text-sm font-medium text-gray-700">${item}</span>
+          </div>
+          <button onclick="deleteItem(${index})" class="text-gray-400 hover:text-red-500 text-xs">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function addItemToSubpage() {
+      const input = document.getElementById('new-item-input');
+      const val = input.value.trim();
+      if (!val || !currentCategory) return;
+      if (!store[currentCategory]) store[currentCategory] = [];
+      store[currentCategory].push(val);
+      input.value = '';
+      renderSubpageTasks();
+    }
+
+    function deleteItem(index) {
+      if (!currentCategory) return;
+      store[currentCategory].splice(index, 1);
+      renderSubpageTasks();
+    }
+
+    // Notepad / Document Editor Logic
+    function openNotepad() {
+      const saveTargetLabel = document.getElementById('note-save-target');
+      saveTargetLabel.innerText = currentCategory ? `Saving to ${categories.find(c => c.id === currentCategory).name}` : `Saving to Notes`;
+      
+      document.getElementById('document-editor').innerHTML = '<p>Start typing document...</p>';
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-subpage').classList.add('hidden');
+      document.getElementById('view-notepad').classList.remove('hidden');
+    }
+
+    function formatText(command) {
+      document.execCommand(command, false, null);
+    }
+
+    function saveAndCloseNote() {
+      const content = document.getElementById('document-editor').innerText.trim();
+      const targetCat = currentCategory ? currentCategory : 'notes';
+      if (content) {
+        if (!store[targetCat]) store[targetCat] = [];
+        store[targetCat].push(content.substring(0, 30) + '...');
+      }
+      if (currentCategory) {
+        openSubpage(currentCategory);
+      } else {
+        goHome();
+      }
+    }
+
+    // Sidebar Collapsing Logic
+    const leftSidebar = document.getElementById('left-sidebar');
+    const rightSidebar = document.getElementById('right-sidebar');
+    let leftCollapsed = false;
+    let rightCollapsed = false;
+
+    document.getElementById('toggle-left').addEventListener('click', () => {
+      leftCollapsed = !leftCollapsed;
+      leftSidebar.style.width = leftCollapsed ? '60px' : '240px';
+      document.querySelectorAll('.sidebar-text').forEach(el => el.classList.toggle('hidden', leftCollapsed));
+      document.getElementById('toggle-left').querySelector('i').classList.toggle('fa-angles-right', leftCollapsed);
+      document.getElementById('toggle-left').querySelector('i').classList.toggle('fa-angles-left', !leftCollapsed);
+    });
+
+    document.getElementById('toggle-right').addEventListener('click', () => {
+      rightCollapsed = !rightCollapsed;
+      rightSidebar.style.width = rightCollapsed ? '60px' : '220px';
+      document.querySelectorAll('.sidebar-text-right').forEach(el => el.classList.toggle('hidden', rightCollapsed));
+      document.getElementById('toggle-right').querySelector('i').classList.toggle('fa-angles-left', rightCollapsed);
+      document.getElementById('toggle-right').querySelector('i').classList.toggle('fa-angles-right', !rightCollapsed);
+    });
+
+    // Sidebar Resizing Logic
+    function makeResizable(resizer, sidebar, isLeft) {
+      let x = 0;
+      let w = 0;
+
+      const mouseDownHandler = (e) => {
+        x = e.clientX;
+        w = sidebar.getBoundingClientRect().width;
+        resizer.classList.add('resizing');
+        document.addEventListener('mousemove', mouseMoveHandler);
+        document.addEventListener('mouseup', mouseUpHandler);
+      };
+
+      const mouseMoveHandler = (e) => {
+        const dx = e.clientX - x;
+        const newWidth = isLeft ? w + dx : w - dx;
+        if (newWidth > 50 && newWidth < 450) {
+          sidebar.style.width = `${newWidth}px`;
+        }
+      };
+
+      const mouseUpHandler = () => {
+        resizer.classList.remove('resizing');
+        document.removeEventListener('mousemove', mouseMoveHandler);
+        document.removeEventListener('mouseup', mouseUpHandler);
+      };
+
+      resizer.addEventListener('mousedown', mouseDownHandler);
+    }
+
+    makeResizable(document.getElementById('left-resizer'), leftSidebar, true);
+    makeResizable(document.getElementById('right-resizer'), rightSidebar, false);
+
+    // Initial Setup
+    renderHomeGrid();
+    renderRightSidebar();
+  </script>
+</body>
+</html>
