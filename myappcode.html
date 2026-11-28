@@ -91,77 +91,114 @@
   <div id="left-resizer" class="resizer bg-gray-200"></div>
 
   <!-- CENTRAL DESKTOP AREA -->
-  <main class="flex-1 grey-desktop relative flex flex-col items-center overflow-hidden p-6 min-w-0">
+  <main class="flex-1 grey-desktop relative flex flex-col overflow-hidden p-6 min-w-0">
 
-    <!-- PERMANENT TOP-CENTER BUTTONS -->
-    <div class="absolute top-4 z-20 flex items-center gap-3">
-      <!-- Folder + Button (New Tile/Subpage) -->
-      <button onclick="handleCreateFolder()" title="Create New Tile / Subpage" class="w-11 h-11 bg-white hover:bg-gray-50 text-gray-800 rounded-full shadow-md border border-gray-300 flex items-center justify-center transition-all hover:scale-105 active:scale-95 group">
-        <div class="relative flex items-center justify-center">
-          <i class="fa-solid fa-folder text-lg text-gray-700 group-hover:text-blue-600 transition-colors"></i>
-          <i class="fa-solid fa-plus text-[10px] text-gray-800 group-hover:text-blue-600 font-bold absolute -bottom-0.5 -right-1 bg-white rounded-full p-0.5"></i>
-        </div>
-      </button>
+    <!-- TOP BAR CONTAINER -->
+    <div class="w-full flex items-center justify-between pb-4 z-20 min-h-[44px]">
+      <!-- TOP LEFT SECTION TITLE (Editable on Click in Subpages) -->
+      <div id="top-section-title-container" class="invisible flex items-center gap-2 cursor-pointer hover:bg-white/50 px-3 py-1.5 rounded-xl transition-all group" onclick="renameCurrentSection()">
+        <i id="top-section-icon" class="fa-solid fa-folder text-xl text-gray-700"></i>
+        <h1 id="top-section-title" class="text-xl font-bold text-gray-800 group-hover:text-blue-600 transition-colors">Section</h1>
+        <i class="fa-solid fa-pen text-xs text-gray-400 group-hover:text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+      </div>
 
-      <!-- Document + Button (New Note) -->
-      <button onclick="openNotepad()" title="New Note Document" class="w-11 h-11 bg-white hover:bg-gray-50 text-gray-800 rounded-full shadow-md border border-gray-300 flex items-center justify-center transition-all hover:scale-105 active:scale-95 group">
-        <svg class="w-6 h-6 text-gray-700 group-hover:text-blue-600 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M4 6c2 1 4-1 6 0s4 1 6 0" stroke-linecap="round"/>
-          <path d="M4 11c2 1 4-1 6 0s4 1 6 0" stroke-linecap="round"/>
-          <path d="M4 16c2 1 4-1 6 0" stroke-linecap="round"/>
-          <path d="M18 13v6m-3-3h6" stroke-linecap="round"/>
-        </svg>
-      </button>
+      <!-- TOP ACTION BUTTONS -->
+      <div class="flex items-center gap-3 ml-auto">
+        <!-- Button 1: New Tile / Subpage -->
+        <button onclick="handleCreateFolder()" title="Create New Tile / Subpage" class="w-11 h-11 bg-white hover:bg-gray-50 text-gray-800 rounded-full shadow-md border border-gray-300 flex items-center justify-center transition-all hover:scale-105 active:scale-95 group">
+          <div class="relative flex items-center justify-center">
+            <i class="fa-solid fa-folder text-lg text-gray-700 group-hover:text-blue-600 transition-colors"></i>
+            <i class="fa-solid fa-plus text-[10px] text-gray-800 group-hover:text-blue-600 font-bold absolute -bottom-0.5 -right-1 bg-white rounded-full p-0.5"></i>
+          </div>
+        </button>
+
+        <!-- Button 2: New Document -->
+        <button onclick="openNotepad()" title="New Note Document" class="w-11 h-11 bg-white hover:bg-gray-50 text-gray-800 rounded-full shadow-md border border-gray-300 flex items-center justify-center transition-all hover:scale-105 active:scale-95 group">
+          <svg class="w-6 h-6 text-gray-700 group-hover:text-blue-600 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6c2 1 4-1 6 0s4 1 6 0" stroke-linecap="round"/>
+            <path d="M4 11c2 1 4-1 6 0s4 1 6 0" stroke-linecap="round"/>
+            <path d="M4 16c2 1 4-1 6 0" stroke-linecap="round"/>
+            <path d="M18 13v6m-3-3h6" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <!-- Button 3: New To-Do List -->
+        <button onclick="createTodoList()" title="Create New To-Do List" class="w-11 h-11 bg-white hover:bg-gray-50 text-gray-800 rounded-full shadow-md border border-gray-300 flex items-center justify-center transition-all hover:scale-105 active:scale-95 group">
+          <i class="fa-solid fa-list-check text-lg text-gray-700 group-hover:text-blue-600 transition-colors"></i>
+        </button>
+
+        <!-- Close Section Button (Visible in subpages) -->
+        <button id="close-section-btn" onclick="goHome()" title="Close Section" class="hidden text-xs px-3 py-2 rounded-xl bg-white hover:bg-gray-100 border border-gray-300 text-gray-600 font-semibold shadow-sm transition-colors">
+          <i class="fa-solid fa-xmark mr-1"></i> Close
+        </button>
+      </div>
     </div>
 
     <!-- DESKTOP CONTENT CONTAINER -->
-    <div id="desktop-content" class="w-full h-full flex flex-col items-center justify-center pt-10 min-w-0 overflow-hidden">
+    <div id="desktop-content" class="w-full flex-1 flex flex-col min-w-0 overflow-hidden">
 
       <!-- VIEW 1: HOME TILE GRID -->
-      <div id="view-home" class="w-full max-w-4xl grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 p-4 overflow-y-auto">
+      <div id="view-home" class="w-full max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 p-4 overflow-y-auto">
         <!-- Tiles rendered dynamically via JS -->
       </div>
 
-      <!-- VIEW 2: SUBPAGE DETAIL -->
-      <div id="view-subpage" class="hidden w-full h-full bg-white rounded-2xl p-6 shadow-xl border border-gray-300 flex flex-col min-w-0">
-        <div class="flex items-center justify-between pb-4 border-b border-gray-200">
-          <div class="flex items-center gap-3">
-            <span id="subpage-icon" class="text-2xl text-gray-700"></span>
-            <h2 id="subpage-title" class="text-2xl font-bold text-gray-800">Category</h2>
-          </div>
-          <button onclick="goHome()" class="text-xs px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600 font-semibold transition-colors">
-            <i class="fa-solid fa-xmark mr-1"></i> Close
-          </button>
-        </div>
-
-        <!-- Nested Subpages Container (if present) -->
-        <div id="nested-subpages-container" class="hidden pt-4 pb-2 border-b border-gray-100">
-          <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Subpages</h3>
-          <div id="nested-subpages-list" class="flex flex-wrap gap-2">
-            <!-- Nested subpage pill tags -->
+      <!-- VIEW 2: SUBPAGE DETAIL (Dynamic Tiles, Notes, and To-Do Split Layout) -->
+      <div id="view-subpage" class="hidden w-full h-full flex flex-col min-w-0 overflow-y-auto space-y-6 pr-1">
+        
+        <!-- Nested Subpage Oval Tiles (If present) -->
+        <div id="nested-subpages-wrapper" class="hidden w-full">
+          <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 px-1">Subpages</h3>
+          <div id="nested-subpages-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            <!-- Rendered subpage oval tiles -->
           </div>
         </div>
 
-        <!-- Task & Note Content Area -->
-        <div class="flex-1 overflow-y-auto my-4 space-y-4 pr-1">
-          <div id="subpage-tasks" class="space-y-2">
-            <!-- Items rendered via JS -->
+        <!-- 50/50 Split Grid Container for Documents and To-Do Lists -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1 min-h-0">
+          
+          <!-- LEFT 50%: NOTES & DOCUMENTS AREA -->
+          <div class="bg-white/90 backdrop-blur rounded-2xl p-5 shadow-sm border border-gray-200 flex flex-col min-h-[300px]">
+            <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+              <div class="flex items-center gap-2">
+                <i class="fa-regular fa-file-lines text-blue-600 text-base"></i>
+                <h3 class="font-bold text-gray-800 text-base">Notes & Documents</h3>
+              </div>
+              <button onclick="openNotepad()" class="text-xs text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-1">
+                <i class="fa-solid fa-plus"></i> New Note
+              </button>
+            </div>
+            
+            <div id="subpage-docs-list" class="flex-1 overflow-y-auto py-3 space-y-2">
+              <!-- Documents listed via JS -->
+            </div>
           </div>
+
+          <!-- RIGHT 50%: TO-DO LISTS AREA -->
+          <div class="bg-white/90 backdrop-blur rounded-2xl p-5 shadow-sm border border-gray-200 flex flex-col min-h-[300px]">
+            <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-blue-600 text-base"></i>
+                <h3 class="font-bold text-gray-800 text-base">To-Do Lists</h3>
+              </div>
+              <button onclick="createTodoList()" class="text-xs text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-1">
+                <i class="fa-solid fa-plus"></i> New List
+              </button>
+            </div>
+
+            <div id="subpage-todos-list" class="flex-1 overflow-y-auto py-3 space-y-4">
+              <!-- To-Do Lists listed via JS -->
+            </div>
+          </div>
+
         </div>
 
-        <!-- Add item input -->
-        <div class="pt-3 border-t border-gray-100 flex gap-2">
-          <input type="text" id="new-item-input" placeholder="Add new task or entry..." class="flex-1 px-4 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30">
-          <button onclick="addItemToSubpage()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-xl transition-colors">
-            Add
-          </button>
-        </div>
       </div>
 
       <!-- VIEW 3: NOTEPAD DOCUMENT EDITOR -->
       <div id="view-notepad" class="hidden w-full h-full bg-white rounded-2xl shadow-xl border border-gray-300 flex flex-col min-w-0 overflow-hidden">
         <!-- Toolbar -->
         <div class="p-3 bg-gray-50 border-b border-gray-200 flex flex-wrap items-center gap-2">
+          <input type="text" id="document-title-input" value="Untitled Document" class="px-3 py-1 text-sm font-bold border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 text-gray-800 mr-2">
           <button onclick="formatText('bold')" class="p-2 hover:bg-gray-200 rounded text-gray-700 font-bold text-xs" title="Bold">B</button>
           <button onclick="formatText('italic')" class="p-2 hover:bg-gray-200 rounded text-gray-700 italic text-xs" title="Italic">I</button>
           <button onclick="formatText('underline')" class="p-2 hover:bg-gray-200 rounded text-gray-700 underline text-xs" title="Underline">U</button>
@@ -222,7 +259,7 @@
 
   <!-- JAVASCRIPT LOGIC -->
   <script>
-    // Initial Category Data
+    // Initial Main Categories Data
     let categories = [
       { id: 'skills', name: 'Skills', icon: 'fa-lightbulb' },
       { id: 'chores', name: 'Chores', icon: 'fa-broom' },
@@ -238,31 +275,35 @@
 
     // State
     let currentCategory = null;
+    let editingNoteIndex = null;
     let draggedIndex = null;
-    let contextTarget = null; // Stores target info for context menu
+    let contextTarget = null;
 
-    let store = {
-      chores: ['Vacuum living room', 'Clean kitchen counters', 'Take out recycling'],
-      skills: ['Practice acoustic guitar', 'Review Python syntax'],
-      exercise: ['3.5km treadmill run', 'Dumbbell workout session'],
-      education: ['Read physiotherapy journal', 'Module assignment'],
-      work: ['Check emails', 'Update project schedule'],
-      diy: ['Shed timber framing', 'Sanded wood polish'],
-      social: ['Call family', 'Weekend meetup plans'],
-      pets: ['Feed pets', 'Evening walk'],
-      kids: ['School bags check', 'Park trip'],
-      notes: ['Project ideas draft', 'Shopping list notes']
+    // Documents data per category
+    let docsStore = {
+      chores: [{ title: 'Weekly Cleaning Schedule', content: 'Vacuum living room every Tuesday and Friday.' }],
+      work: [{ title: 'Q4 Project Plan', content: 'Draft requirements and layout prototypes.' }]
     };
 
+    // To-Do Lists data per category
+    let todosStore = {
+      chores: [
+        { title: 'Kitchen Tasks', items: [{ text: 'Clean counters', done: true }, { text: 'Take out recycling', done: false }] }
+      ],
+      exercise: [
+        { title: 'Weekly Targets', items: [{ text: '3.5km treadmill run', done: false }, { text: 'Dumbbell workout', done: true }] }
+      ]
+    };
+
+    // Nested Subpages Store
     let subpagesStore = {};
 
-    // Right Click Context Menu Handler
+    // Context Menu Trigger
     function showContextMenu(e, targetId, isSubpage = false) {
       e.preventDefault();
       e.stopPropagation();
 
       contextTarget = { id: targetId, isSubpage: isSubpage };
-
       const menu = document.getElementById('context-menu');
       const moveBtn = document.getElementById('context-move-btn');
 
@@ -281,7 +322,6 @@
       document.getElementById('context-menu').classList.add('hidden');
     }
 
-    // Context Menu Actions
     function contextAction(action) {
       if (!contextTarget) return;
       hideContextMenu();
@@ -300,7 +340,7 @@
           if (isSubpage && currentCategory) {
             const sub = subpagesStore[currentCategory]?.find(s => s.id === id);
             if (sub) sub.name = newName.trim();
-            renderSubpageTasks();
+            renderSubpageView();
           } else {
             const cat = categories.find(c => c.id === id);
             if (cat) cat.name = newName.trim();
@@ -321,322 +361,13 @@
         const targetIndex = parseInt(choice, 10) - 1;
         if (!isNaN(targetIndex) && categories[targetIndex]) {
           const targetCatId = categories[targetIndex].id;
-          
-          // Remove from current parent
           subpagesStore[currentCategory] = subpagesStore[currentCategory].filter(s => s.id !== id);
-          
-          // Add to target parent
           if (!subpagesStore[targetCatId]) subpagesStore[targetCatId] = [];
           subpagesStore[targetCatId].push(sub);
-          
-          renderSubpageTasks();
+          renderSubpageView();
           alert(`Moved "${sub.name}" to section "${categories[targetIndex].name}"`);
         }
       } else if (action === 'delete') {
         const nameToDelete = isSubpage 
           ? subpagesStore[currentCategory]?.find(s => s.id === id)?.name
-          : categories.find(c => c.id === id)?.name;
-
-        if (confirm(`Are you sure you want to delete "${nameToDelete}"? This cannot be undone.`)) {
-          if (isSubpage && currentCategory) {
-            subpagesStore[currentCategory] = subpagesStore[currentCategory].filter(s => s.id !== id);
-            delete store[id];
-            renderSubpageTasks();
-          } else {
-            categories = categories.filter(c => c.id !== id);
-            delete store[id];
-            delete subpagesStore[id];
-            if (currentCategory === id) goHome();
-            renderHomeGrid();
-            renderRightSidebar();
-          }
-        }
-      }
-    }
-
-    // Create New Folder / Main Tile or Nested Subpage
-    function handleCreateFolder() {
-      if (!currentCategory) {
-        const folderName = prompt('Enter name for the new main tile:');
-        if (folderName && folderName.trim()) {
-          const newId = folderName.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + Date.now();
-          categories.push({
-            id: newId,
-            name: folderName.trim(),
-            icon: 'fa-folder'
-          });
-          store[newId] = [];
-          renderHomeGrid();
-          renderRightSidebar();
-        }
-      } else {
-        const subpageName = prompt(`Enter name for subpage inside "${categories.find(c => c.id === currentCategory)?.name}":`);
-        if (subpageName && subpageName.trim()) {
-          const subId = subpageName.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + Date.now();
-          if (!subpagesStore[currentCategory]) subpagesStore[currentCategory] = [];
-          
-          subpagesStore[currentCategory].push({
-            id: subId,
-            name: subpageName.trim()
-          });
-          
-          store[subId] = [];
-          renderSubpageTasks();
-        }
-      }
-    }
-
-    // Render Home Grid Tiles
-    function renderHomeGrid() {
-      const grid = document.getElementById('view-home');
-      grid.innerHTML = categories.map((cat, index) => `
-        <div 
-          draggable="true" 
-          ondragstart="handleDragStart(event, ${index})" 
-          ondragover="handleDragOver(event)" 
-          ondragenter="handleDragEnter(event)" 
-          ondragleave="handleDragLeave(event)" 
-          ondrop="handleDrop(event, ${index})" 
-          ondragend="handleDragEnd(event)"
-          onclick="openSubpage('${cat.id}')" 
-          oncontextmenu="showContextMenu(event, '${cat.id}', false)"
-          class="oval-tile border-2 border-gray-300 bg-white hover:bg-gray-50 text-gray-800 py-4 px-6 flex items-center justify-center gap-3 cursor-grab active:cursor-grabbing text-base font-semibold">
-          <i class="fa-solid ${cat.icon} text-gray-700 pointer-events-none"></i>
-          <span class="pointer-events-none">${cat.name}</span>
-        </div>
-      `).join('');
-    }
-
-    // Drag and Drop Event Handlers
-    function handleDragStart(e, index) {
-      draggedIndex = index;
-      e.currentTarget.classList.add('dragging');
-      e.dataTransfer.effectAllowed = 'move';
-    }
-
-    function handleDragOver(e) {
-      if (e.preventDefault) e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
-      return false;
-    }
-
-    function handleDragEnter(e) {
-      e.currentTarget.classList.add('drag-over');
-    }
-
-    function handleDragLeave(e) {
-      e.currentTarget.classList.remove('drag-over');
-    }
-
-    function handleDrop(e, dropIndex) {
-      if (e.stopPropagation) e.stopPropagation();
-      if (draggedIndex !== null && draggedIndex !== dropIndex) {
-        const draggedItem = categories.splice(draggedIndex, 1)[0];
-        categories.splice(dropIndex, 0, draggedItem);
-        renderHomeGrid();
-        renderRightSidebar();
-      }
-      return false;
-    }
-
-    function handleDragEnd(e) {
-      document.querySelectorAll('.oval-tile').forEach(tile => {
-        tile.classList.remove('dragging', 'drag-over');
-      });
-      draggedIndex = null;
-    }
-
-    // Render Right Sidebar List
-    function renderRightSidebar() {
-      const list = document.getElementById('right-categories-list');
-      list.innerHTML = categories.map(cat => `
-        <button onclick="openSubpage('${cat.id}')" oncontextmenu="showContextMenu(event, '${cat.id}', false)" class="oval-tile w-full border border-gray-200 bg-gray-50 hover:bg-blue-50 hover:border-blue-300 text-gray-700 py-2.5 px-4 flex items-center gap-3 text-sm font-medium">
-          <i class="fa-solid ${cat.icon} text-gray-600"></i>
-          <span class="sidebar-text-right">${cat.name}</span>
-        </button>
-      `).join('');
-    }
-
-    // Navigation Controllers
-    function goHome() {
-      currentCategory = null;
-      document.getElementById('view-home').classList.remove('hidden');
-      document.getElementById('view-subpage').classList.add('hidden');
-      document.getElementById('view-notepad').classList.add('hidden');
-
-      // Hide Right Sidebar on Home
-      document.getElementById('right-sidebar').classList.add('hidden');
-      document.getElementById('right-resizer').classList.add('hidden');
-    }
-
-    function openSubpage(id) {
-      currentCategory = id;
-      const cat = categories.find(c => c.id === id) || { name: 'Subpage', icon: 'fa-folder' };
-      
-      document.getElementById('subpage-title').innerText = cat.name;
-      document.getElementById('subpage-icon').className = `fa-solid ${cat.icon} text-2xl text-gray-700`;
-      
-      renderSubpageTasks();
-
-      document.getElementById('view-home').classList.add('hidden');
-      document.getElementById('view-notepad').classList.add('hidden');
-      document.getElementById('view-subpage').classList.remove('hidden');
-
-      // Show Right Sidebar on Subpage View
-      document.getElementById('right-sidebar').classList.remove('hidden');
-      document.getElementById('right-resizer').classList.remove('hidden');
-    }
-
-    function renderSubpageTasks() {
-      // Render Nested Subpage Folders
-      const nestedContainer = document.getElementById('nested-subpages-container');
-      const nestedList = document.getElementById('nested-subpages-list');
-      const nestedSubpages = subpagesStore[currentCategory] || [];
-
-      if (nestedSubpages.length > 0) {
-        nestedContainer.classList.remove('hidden');
-        nestedList.innerHTML = nestedSubpages.map(sub => `
-          <button 
-            onclick="openSubpage('${sub.id}')" 
-            oncontextmenu="showContextMenu(event, '${sub.id}', true)"
-            class="px-3 py-1.5 bg-gray-100 hover:bg-blue-50 hover:text-blue-600 border border-gray-200 rounded-full text-xs font-semibold text-gray-700 flex items-center gap-2 transition-colors">
-            <i class="fa-solid fa-folder text-amber-600"></i>
-            <span>${sub.name}</span>
-          </button>
-        `).join('');
-      } else {
-        nestedContainer.classList.add('hidden');
-      }
-
-      // Render Task Items
-      const container = document.getElementById('subpage-tasks');
-      const items = store[currentCategory] || [];
-      if (items.length === 0) {
-        container.innerHTML = `<p class="text-sm text-gray-400 italic">No entries yet.</p>`;
-        return;
-      }
-      container.innerHTML = items.map((item, index) => `
-        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-200 hover:bg-gray-100 transition-colors">
-          <div class="flex items-center gap-3">
-            <input type="checkbox" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
-            <span class="text-sm font-medium text-gray-700">${item}</span>
-          </div>
-          <button onclick="deleteItem(${index})" class="text-gray-400 hover:text-red-500 text-xs">
-            <i class="fa-solid fa-trash-can"></i>
-          </button>
-        </div>
-      `).join('');
-    }
-
-    function addItemToSubpage() {
-      const input = document.getElementById('new-item-input');
-      const val = input.value.trim();
-      if (!val || !currentCategory) return;
-      if (!store[currentCategory]) store[currentCategory] = [];
-      store[currentCategory].push(val);
-      input.value = '';
-      renderSubpageTasks();
-    }
-
-    function deleteItem(index) {
-      if (!currentCategory) return;
-      store[currentCategory].splice(index, 1);
-      renderSubpageTasks();
-    }
-
-    // Notepad / Document Editor Logic
-    function openNotepad() {
-      const saveTargetLabel = document.getElementById('note-save-target');
-      const catObj = categories.find(c => c.id === currentCategory);
-      saveTargetLabel.innerText = currentCategory ? `Saving to ${catObj ? catObj.name : 'Current Subpage'}` : `Saving to Notes`;
-      
-      document.getElementById('document-editor').innerHTML = '<p>Start typing document...</p>';
-      document.getElementById('view-home').classList.add('hidden');
-      document.getElementById('view-subpage').classList.add('hidden');
-      document.getElementById('view-notepad').classList.remove('hidden');
-
-      // Show Right Sidebar on Notepad View
-      document.getElementById('right-sidebar').classList.remove('hidden');
-      document.getElementById('right-resizer').classList.remove('hidden');
-    }
-
-    function formatText(command) {
-      document.execCommand(command, false, null);
-    }
-
-    function saveAndCloseNote() {
-      const content = document.getElementById('document-editor').innerText.trim();
-      const targetCat = currentCategory ? currentCategory : 'notes';
-      if (content) {
-        if (!store[targetCat]) store[targetCat] = [];
-        store[targetCat].push(content.substring(0, 30) + '...');
-      }
-      if (currentCategory) {
-        openSubpage(currentCategory);
-      } else {
-        goHome();
-      }
-    }
-
-    // Sidebar Collapsing Logic
-    const leftSidebar = document.getElementById('left-sidebar');
-    const rightSidebar = document.getElementById('right-sidebar');
-    let leftCollapsed = false;
-    let rightCollapsed = false;
-
-    document.getElementById('toggle-left').addEventListener('click', () => {
-      leftCollapsed = !leftCollapsed;
-      leftSidebar.style.width = leftCollapsed ? '60px' : '240px';
-      document.querySelectorAll('.sidebar-text').forEach(el => el.classList.toggle('hidden', leftCollapsed));
-      document.getElementById('toggle-left').querySelector('i').classList.toggle('fa-angles-right', leftCollapsed);
-      document.getElementById('toggle-left').querySelector('i').classList.toggle('fa-angles-left', !leftCollapsed);
-    });
-
-    document.getElementById('toggle-right').addEventListener('click', () => {
-      rightCollapsed = !rightCollapsed;
-      rightSidebar.style.width = rightCollapsed ? '60px' : '220px';
-      document.querySelectorAll('.sidebar-text-right').forEach(el => el.classList.toggle('hidden', rightCollapsed));
-      document.getElementById('toggle-right').querySelector('i').classList.toggle('fa-angles-left', rightCollapsed);
-      document.getElementById('toggle-right').querySelector('i').classList.toggle('fa-angles-right', !rightCollapsed);
-    });
-
-    // Sidebar Resizing Logic
-    function makeResizable(resizer, sidebar, isLeft) {
-      let x = 0;
-      let w = 0;
-
-      const mouseDownHandler = (e) => {
-        x = e.clientX;
-        w = sidebar.getBoundingClientRect().width;
-        resizer.classList.add('resizing');
-        document.addEventListener('mousemove', mouseMoveHandler);
-        document.addEventListener('mouseup', mouseUpHandler);
-      };
-
-      const mouseMoveHandler = (e) => {
-        const dx = e.clientX - x;
-        const newWidth = isLeft ? w + dx : w - dx;
-        if (newWidth > 50 && newWidth < 450) {
-          sidebar.style.width = `${newWidth}px`;
-        }
-      };
-
-      const mouseUpHandler = () => {
-        resizer.classList.remove('resizing');
-        document.removeEventListener('mousemove', mouseMoveHandler);
-        document.removeEventListener('mouseup', mouseUpHandler);
-      };
-
-      resizer.addEventListener('mousedown', mouseDownHandler);
-    }
-
-    makeResizable(document.getElementById('left-resizer'), leftSidebar, true);
-    makeResizable(document.getElementById('right-resizer'), rightSidebar, false);
-
-    // Initial Setup
-    renderHomeGrid();
-    renderRightSidebar();
-    goHome();
-  </script>
-</body>
-</html>
+          : categories.find(
